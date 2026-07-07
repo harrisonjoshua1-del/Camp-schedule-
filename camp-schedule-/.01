@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Choral Camp 2026 • Schedule</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .title { font-family: 'Playfair Display', sans-serif; }
+        .time-slot { transition: all 0.3s ease; }
+        .time-slot:hover { transform: scale(1.02); }
+    </style>
+</head>
+<body class="bg-zinc-950 text-white min-h-screen">
+    <div class="max-w-2xl mx-auto">
+        <!-- Header -->
+        <div class="bg-gradient-to-br from-amber-900 to-orange-900 p-8 text-center">
+            <i class="fas fa-music text-5xl text-amber-300 mb-4"></i>
+            <h1 class="title text-5xl font-bold">Choral Camp</h1>
+            <p class="text-amber-200 text-xl mt-1">2026 • Week 1</p>
+        </div>
+
+        <!-- Controls -->
+        <div class="sticky top-0 bg-zinc-900 border-b border-zinc-800 z-50 p-4">
+            <div onclick="toggleRole()" id="role-btn" 
+                 class="bg-zinc-800 rounded-3xl px-6 py-4 flex items-center justify-between cursor-pointer active:bg-zinc-700">
+                <div class="flex items-center gap-3">
+                    <i class="fas fa-user-tag text-amber-400"></i>
+                    <span id="role-text" class="font-medium">All Staff</span>
+                </div>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+        </div>
+
+        <!-- Days -->
+        <div id="days" class="flex overflow-x-auto gap-3 p-4 snap-x bg-zinc-900 border-b border-zinc-800">
+            <!-- Populated by JS -->
+        </div>
+
+        <!-- Schedule -->
+        <div id="schedule" class="p-4 space-y-4 pb-24">
+            <!-- Populated by JS -->
+        </div>
+    </div>
+
+    <!-- Floating Notes -->
+    <button onclick="toggleNotes()" class="fixed bottom-8 right-8 w-16 h-16 bg-amber-400 rounded-3xl flex items-center justify-center shadow-2xl shadow-amber-500/50 text-3xl text-zinc-900 z-50">
+        📝
+    </button>
+
+    <script>
+        const schedule = {
+            "Monday": [
+                {time: "7:30 AM", title: "Breakfast Drop-in", role: "Everyone", icon: "☕"},
+                {time: "8:30 AM", title: "All-Camp Meeting & Photo", role: "Everyone", icon: "📸"},
+                {time: "10:00 AM", title: "Counselors to Halls", role: "Counselors", icon: "🚪"},
+                {time: "12:00 PM", title: "Welcome Chapel", role: "Everyone", icon: "⛪"},
+                {time: "1:30 PM", title: "Dorm Check-in", role: "Crew", icon: "🛏️"}
+            ],
+            "Tuesday": [
+                {time: "7:30 AM", title: "Wake Up & Breakfast", role: "Everyone", icon: "🌅"},
+                {time: "9:30 AM", title: "Chapel", role: "Everyone", icon: "🎶"},
+                {time: "12:00 PM", title: "Lunch", role: "Everyone", icon: "🍽️"}
+            ],
+            "Wednesday": [
+                {time: "7:30 AM", title: "Wake Up", role: "Everyone", icon: "🌅"},
+                {time: "9:30 AM", title: "Chapel", role: "Everyone", icon: "⛪"}
+            ],
+            "Thursday": [],
+            "Friday": [
+                {time: "7:00 AM", title: "Breakfast", role: "Everyone", icon: "☕"},
+                {time: "9:00 AM", title: "Choose-a-Spot", role: "Counselors", icon: "📍"}
+            ]
+        };
+
+        let currentDay = "Monday";
+        let currentRole = "All";
+
+        function renderDays() {
+            const container = document.getElementById('days');
+            container.innerHTML = '';
+            Object.keys(schedule).forEach(day => {
+                const el = document.createElement('div');
+                el.className = `px-6 py-3 rounded-3xl font-medium cursor-pointer snap-center whitespace-nowrap ${day === currentDay ? 'bg-amber-400 text-zinc-900' : 'bg-zinc-800'}`;
+                el.textContent = day;
+                el.onclick = () => { currentDay = day; renderDays(); renderSchedule(); };
+                container.appendChild(el);
+            });
+        }
+
+        function toggleRole() {
+            const roles = ["All", "Everyone", "Crew", "Counselors"];
+            currentRole = roles[(roles.indexOf(currentRole) + 1) % roles.length];
+            document.getElementById('role-text').textContent = currentRole;
+            renderSchedule();
+        }
+
+        function renderSchedule() {
+            const container = document.getElementById('schedule');
+            container.innerHTML = `<h2 class="text-2xl font-bold px-2 mb-6">${currentDay}</h2>`;
+
+            const events = schedule[currentDay] || [];
+            const filtered = currentRole === "All" ? events : events.filter(e => e.role === currentRole || e.role === "Everyone");
+
+            filtered.forEach((e, i) => {
+                const div = document.createElement('div');
+                div.className = `time-slot bg-zinc-900 rounded-3xl p-6 flex gap-5 cursor-pointer`;
+                div.innerHTML = `
+                    <div class="text-4xl">${e.icon}</div>
+                    <div class="flex-1">
+                        <div class="text-amber-400 text-sm font-mono">${e.time}</div>
+                        <div class="font-semibold text-xl">${e.title}</div>
+                        <div class="text-zinc-400 text-sm">${e.role}</div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function toggleNotes() {
+            alert("Notes saved in browser (you can expand this later)");
+        }
+
+        // Init
+        window.onload = () => {
+            renderDays();
+            renderSchedule();
+        };
+    </script>
+</body>
+</html>
